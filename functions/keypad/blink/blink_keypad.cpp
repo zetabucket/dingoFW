@@ -30,15 +30,15 @@ uint64_t BuildLedMsg(Keypad* kp, bool bBlink)
         uint8_t nIndex = 0;
         for (uint8_t i = 0; i < kp->nNumButtons; i++)
         {
-            nMsg |= (ColorToRed(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor) << nIndex++);
+            nMsg |= (static_cast<uint64_t>(ColorToRed(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor)) << nIndex++);
         }
         for (uint8_t i = 0; i < kp->nNumButtons; i++)
         {
-            nMsg |= (ColorToGreen(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor) << nIndex++);
+            nMsg |= (static_cast<uint64_t>(ColorToGreen(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor)) << nIndex++);
         }
         for (uint8_t i = 0; i < kp->nNumButtons; i++)
         {
-            nMsg |= (ColorToBlue(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor) << nIndex++);
+            nMsg |= (static_cast<uint64_t>(ColorToBlue(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor)) << nIndex++);
         }
 
         return nMsg;
@@ -55,21 +55,21 @@ uint64_t BuildLedMsg(Keypad* kp, bool bBlink)
         nByteIndex = i / 8;
         nBitIndex = i % 8;
         nBitPosition = (nByteIndex * 8) + nBitIndex;
-        nMsg |= (ColorToRed(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor) << nBitPosition);
+        nMsg |= (static_cast<uint64_t>(ColorToRed(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor)) << nBitPosition);
     }
 
     for (uint8_t i = 0; i < kp->nNumButtons; i++) {
         nByteIndex = nBytesPerColor + (i / 8);
         nBitIndex = i % 8;
         nBitPosition = (nByteIndex * 8) + nBitIndex;
-        nMsg |= (ColorToGreen(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor) << nBitPosition);
+        nMsg |= (static_cast<uint64_t>(ColorToGreen(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor)) << nBitPosition);
     }
 
     for (uint8_t i = 0; i < kp->nNumButtons; i++) {
         nByteIndex = 2 * nBytesPerColor + (i / 8);
         nBitIndex = i % 8;
         nBitPosition = (nByteIndex * 8) + nBitIndex;
-        nMsg |= (ColorToBlue(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor) << nBitPosition);
+        nMsg |= (static_cast<uint64_t>(ColorToBlue(bBlink ? kp->button[i].eLedBlinkColor : kp->button[i].eLedOnColor)) << nBitPosition);
     }
 
     return nMsg;
