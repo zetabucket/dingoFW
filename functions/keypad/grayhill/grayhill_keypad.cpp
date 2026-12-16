@@ -69,11 +69,17 @@ void SetModelGrayhill(Keypad* kp)
 
     switch (kp->pConfig->eModel)
     {
+        case KeypadModel::Grayhill1Key:
+            kp->nNumButtons = 1;
+            break;
         case KeypadModel::Grayhill6Key:
             kp->nNumButtons = 6;
             break;
         case KeypadModel::Grayhill8Key:
             kp->nNumButtons = 8;
+            break;
+        case KeypadModel::Grayhill12Key:
+            kp->nNumButtons = 12;
             break;
         case KeypadModel::Grayhill15Key:
             kp->nNumButtons = 15;
