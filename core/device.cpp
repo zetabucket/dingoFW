@@ -5,6 +5,7 @@
 #include "mcu_utils.h"
 #include "device_config.h"
 #include "config.h"
+#include "rx7_pwm_test.h"
 #include "param_protocol.h"
 #include "config_handler.h"
 #include "hw_devices.h"
@@ -130,6 +131,10 @@ void InitDevice()
     #endif
 
     InitConfig();
+
+    #ifdef RX7_PWM_TEST
+    Rx7PwmTestConfig(); // RX-7 bench test: self-configure, see rx7_pwm_test.cpp
+    #endif
 
     ApplyAllConfig();
 

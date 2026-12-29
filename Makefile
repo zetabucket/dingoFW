@@ -150,6 +150,7 @@ CPPSRC = $(ALLCPPSRC) \
 				 core/param_registry.cpp \
 				 core/status.cpp \
 				 core/device.cpp \
+				 core/rx7_pwm_test.cpp \
 				 functions/can_input.cpp \
 				 functions/can_outputs.cpp \
 				 functions/condition.cpp \
@@ -186,6 +187,11 @@ CPPWARN = -Wall -Wextra -Wundef
 
 # List all user C define here, like -D_DEBUG=1
 UDEFS = 
+
+# RX-7 bench test build: make BOARD=dingopdm_v7 RX7_PWM_TEST=1
+ifeq ($(RX7_PWM_TEST),1)
+	UDEFS += -DRX7_PWM_TEST
+endif
 
 # Define ASM defines here
 UADEFS = 
