@@ -151,6 +151,7 @@ CPPSRC = $(ALLCPPSRC) \
 				 core/status.cpp \
 				 core/device.cpp \
 				 core/rx7_pwm_test.cpp \
+				 core/watchdog.cpp \
 				 functions/can_input.cpp \
 				 functions/can_outputs.cpp \
 				 functions/condition.cpp \

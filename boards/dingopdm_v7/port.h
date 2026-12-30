@@ -14,6 +14,7 @@
 #define HAS_EXT_MEMORY TRUE
 #define HAS_BATT_VOLT_SENSE TRUE
 #define CAN_SLEEP TRUE
+#define HAS_IWDG TRUE // RX7 fork: independent watchdog, see core/watchdog.h
 
 #define NUM_OUTPUTS 8
 #define NUM_DIG_OUTPUTS 0

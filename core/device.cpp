@@ -22,6 +22,7 @@
 #include "request_msg.h"
 #include "infomsg.h"
 #include "status.h"
+#include "watchdog.h"
 #if HAS_WIPERS > 0
 #include "wiper/wiper.h"
 #endif
@@ -82,6 +83,15 @@ struct DeviceThread : chibios_rt::BaseStaticThread<DEVICE_THREAD_STACK>
         {
             CyclicUpdate();
             States();
+            Watchdog::Service(); // RX7 fork: kick IWDG only if this and the slow thread are alive
+
+            #if defined(RX7_IWDG_SELFTEST) && (NUM_DIG_INPUTS > 0)
+            // Bench test only (build with USE_COPT/USE_CPPOPT -DRX7_IWDG_SELFTEST).
+            // Holding digital input 1 active 10 s after boot hangs this thread;
+            // the IWDG must then reset the board and every output must drop.
+            if ((SYS_TIME > 10000) && (digIn[0].fVal > 0))
+                while (true) {}
+            #endif
             chThdSleepMilliseconds(2);
         }
     }
@@ -107,6 +117,8 @@ struct SlowThread : chibios_rt::BaseStaticThread<256>
             fTempSensor = tempSensor.GetTemp();
             bDeviceOverTemp = tempSensor.OverTempLimit();
             bDeviceCriticalTemp = tempSensor.CritTempLimit();
+
+            Watchdog::SlowThreadAlive();
 
             // palToggleLine(LINE_E2);
             chThdSleepMilliseconds(250);
@@ -169,6 +181,31 @@ void InitDevice()
     #endif
 
     deviceThread.start(NORMALPRIO);
+
+    // RX7 fork: start the independent watchdog last, once every supervised
+    // thread is running. Cannot be stopped until the next reset.
+    Watchdog::Start(HAS_BATT_VOLT_SENSE || HAS_EXT_TEMP_SENSOR);
+}
+
+// RX7 fork: entered from main() when the last reset was requested by
+// Watchdog::ResetIntoSleep(). The IWDG is stopped by that reset, so STOP mode
+// can last as long as needed. Wake-up resets the MCU again (EnterStopMode).
+void SleepAtBoot()
+{
+    #if CAN_SLEEP
+    #if HAS_SE_LEDS
+    Error::Initialize(&statusLed, &errorLed);
+    #endif
+
+    #if HAS_I2C
+    i2cStart(&I2CD1, &i2cConfig);
+    #endif
+
+    InitConfig(); // Digital input pull settings for the wake-up sources
+
+    palSetLine(LINE_CAN_STANDBY); // CAN transceiver to standby
+    EnterSleep();
+    #endif
 }
 
 void States()
@@ -237,6 +274,12 @@ void States()
     {
         bSleepRequest = false;
         palSetLine(LINE_CAN_STANDBY); // CAN disabled
+
+        // RX7 fork: the IWDG keeps running in STOP mode on STM32F4, so reset
+        // first (which stops it) and enter STOP from SleepAtBoot().
+        if (Watchdog::IsRunning())
+            Watchdog::ResetIntoSleep();
+
         EnterSleep();
     }
     #endif
