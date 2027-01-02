@@ -20,6 +20,11 @@ struct Config_CanInput{
   Operator eOperator;
   float fOperand;       
   InputMode eMode;
+  // RX7 fork: CAN timeout fallback. When bTimeoutUseValue is set, a timeout
+  // drives fVal to fTimeoutValue (e.g. a limp pump duty) and fOutput to the
+  // operator result for that value, instead of forcing both to zero.
+  bool bTimeoutUseValue;
+  float fTimeoutValue;
 };
 
 class CanInput
@@ -37,8 +42,11 @@ public:
 
     float fOutput;
     float fVal;
+    bool bTimedOut;
 
 private:
+    bool Evaluate(float fValue);
+
     Config_CanInput* pConfig;
 
     Input input;

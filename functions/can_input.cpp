@@ -21,52 +21,63 @@ bool CanInput::CheckMsg(CANRxFrame rx)
                             pConfig->eByteOrder, pConfig->bSigned);
 
     // Use Input to enable momentary/latching
+    fOutput = input.Check(pConfig->eMode, false, Evaluate(fVal));
+
+    return true;
+}
+
+bool CanInput::Evaluate(float fValue)
+{
     switch (pConfig->eOperator)
     {
     case Operator::Equal:
-        fOutput = input.Check(pConfig->eMode, false, fVal == pConfig->fOperand);
-        break;
-
+        return fValue == pConfig->fOperand;
     case Operator::NotEqual:
-        fOutput = input.Check(pConfig->eMode, false, fVal != pConfig->fOperand);
-        break;
-
+        return fValue != pConfig->fOperand;
     case Operator::GreaterThan:
-        fOutput = input.Check(pConfig->eMode, false, fVal > pConfig->fOperand);
-        break;
-
+        return fValue > pConfig->fOperand;
     case Operator::LessThan:
-        fOutput = input.Check(pConfig->eMode, false, fVal < pConfig->fOperand);
-        break;
-
+        return fValue < pConfig->fOperand;
     case Operator::GreaterThanOrEqual:
-        fOutput = input.Check(pConfig->eMode, false, fVal >= pConfig->fOperand);
-        break;
-
+        return fValue >= pConfig->fOperand;
     case Operator::LessThanOrEqual:
-        fOutput = input.Check(pConfig->eMode, false, fVal <= pConfig->fOperand);
-        break;
-
+        return fValue <= pConfig->fOperand;
     case Operator::BitwiseAnd:
-        fOutput = input.Check(pConfig->eMode, false, ((uint32_t)fVal & (uint32_t)pConfig->fOperand) > 0);
-        break;
-
+        return ((uint32_t)fValue & (uint32_t)pConfig->fOperand) > 0;
     case Operator::BitwiseNand:
-        fOutput = input.Check(pConfig->eMode, false, !(((uint32_t)fVal & (uint32_t)pConfig->fOperand) > 0));
-        break;
+        return !(((uint32_t)fValue & (uint32_t)pConfig->fOperand) > 0);
     }
 
-    return true;
+    return false;
 }
 
 void CanInput::CheckTimeout()
 {
     if (!pConfig->bTimeoutEnabled)
+    {
+        bTimedOut = false;
         return;
+    }
 
     if (SYS_TIME - nLastRxTime > pConfig->nTimeout)
     {
-        fVal = 0;
-        fOutput = 0;
+        bTimedOut = true;
+
+        if (pConfig->bTimeoutUseValue)
+        {
+            // RX7 fork: go to the configured safe value. The latch logic is
+            // bypassed so the fallback state cannot toggle.
+            fVal = pConfig->fTimeoutValue;
+            fOutput = Evaluate(fVal) ? 1.0f : 0.0f;
+        }
+        else
+        {
+            fVal = 0;
+            fOutput = 0;
+        }
+    }
+    else
+    {
+        bTimedOut = false;
     }
 }

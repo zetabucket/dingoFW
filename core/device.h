@@ -85,3 +85,5 @@ void CheckBootloaderRequest();
 #endif
 
 void InitDevice();
+// RX7 fork: enter STOP mode straight after a reset requested for sleep
+void SleepAtBoot();

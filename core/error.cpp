@@ -1,6 +1,7 @@
 #include "error.h"
 #include "config.h"
 #include "infomsg.h"
+#include "watchdog.h"
 
 Led* Error::statusLed = nullptr;
 Led* Error::errorLed = nullptr;
@@ -19,5 +20,10 @@ void Error::SetFatalError(FatalErrorType err, MsgSrc src)
     while (true)
     {
         errorLed->Code(static_cast<uint8_t>(err));
+
+        // RX7 fork: outputs are off in every fatal path; keep the IWDG fed
+        // so the error stays latched with its blink code, rather than
+        // reset-looping and briefly re-energising outputs on each boot.
+        Watchdog::ServiceFatal();
     }
 }

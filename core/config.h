@@ -32,7 +32,7 @@
 #include "analog_input.h"
 #endif  
 
-#define CONFIG_VERSION 0x0006 //Increment when config structure changes
+#define CONFIG_VERSION 0x8006 //Increment when config structure changes. RX7 fork: 0x80xx = fork layout (upstream 0x0006 + CAN input timeout fallback)
 
 struct Config_Device{
   uint16_t nConfigVersion;
